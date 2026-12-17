@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Can I use AI here? – Prototype</title>
+<meta name="claude:search" content="Small quiz prototype: eight work situations, each answered with yes, with care or no, followed by a one-line reason and a score at the end.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15283A;--muted:#566778;--paper:#F3F5F7;--white:#fff;--line:#D6DDE4;--signal:#F4C542;--ok:#1D6234;--ok-bg:#DDEFE2;--mid:#6A5310;--mid-bg:#FBEFC8;--bad:#9B2C2C;--bad-bg:#F8E1E1}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:18px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 32px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+.count{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}
+.card{background:var(--white);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(21,40,58,.06),0 8px 24px rgba(21,40,58,.08)}
+.case{font-size:20px;font-weight:600;margin:0 0 18px;outline:none}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+button{font:inherit}
+.opt{padding:14px 12px;border-radius:10px;border:2px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer;font-weight:700;text-align:center}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+@media (hover:hover){.opt:hover:not(:disabled){border-color:var(--ink)}}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt:disabled:not(.ok):not(.bad){opacity:.5}
+.opt.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.opt.ok small,.opt.bad small{color:inherit}
+.fb{margin-top:16px;padding:14px 16px;border-radius:10px;font-size:17px;background:var(--paper)}
+.fb:empty{display:none}
+.fb b{display:block;margin-bottom:4px}
+.btn{margin-top:14px;padding:11px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.note{margin-top:16px;font-size:14px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.embed h1,.embed .sub,.embed .note{display:none}
+.embed .wrap{padding-top:16px;padding-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Can I use AI here?</h1>
+  <p class="sub">Prototype: eight situations from daily work in production, the lab and the office, each with a short reason.</p>
+  <div class="card" id="card" aria-live="polite"></div>
+  <p class="note">Independent prototype with sample content, not from Lonza. The binding rules would come from the company's own AI and data policies.</p>
+</div>
+<script>
+(function(){
+  if(location.search.indexOf('embed')>-1)document.documentElement.classList.add('embed');
+  var C=[
+    ["You ask a public AI chatbot to calculate a dilution and want to enter the result in the batch record.","nein","Batch records contain only values you have calculated and verified yourself according to the SOP. An AI may explain the method beforehand, but the entry is yours."],
+    ["You ask the company-approved AI assistant to explain what an error message on your laptop generally means. You paste no customer or batch data.","ja","Good use. You understand the message and then fix the problem yourself or with IT."],
+    ["You paste a customer's process data into a free online AI tool to get a quick summary for a meeting.","nein","Customer data is confidential and stays in approved systems. Use the approved assistant, and only if the data may be processed there."],
+    ["You want to understand a long internal guideline. The company has approved an AI assistant for internal documents.","teil","The approved tool is the right place. Check first whether this document may be used there, and verify key points against the original."],
+    ["Before an internal training you ask the AI to quiz you with ten practice questions on the topic.","ja","Great use. AI as a practice partner supports learning. Check the answers, though: AI makes mistakes too."],
+    ["You let the AI write your whole deviation report so that it sounds more professional.","nein","A deviation report must state what you saw and did. AI can help with structure or wording, but the facts and the final text are your responsibility."],
+    ["You use the approved AI tool to translate an e-mail to a project team abroad, and read the translation carefully before sending it.","ja","Fine. You use an approved tool and stay responsible for the content, so reading it before sending matters."],
+    ["The AI suggests a formula for your spreadsheet that you don't understand. You use it anyway because the numbers look right.","nein","Looking right is not enough. Ask the AI to explain it step by step until you could explain it yourself, then test it with known values."]
+  ];
+  var L={ja:["Yes","go ahead"],teil:["With care","only under certain conditions"],nein:["No","not like this"]};
+  var i=0,score=0,card=document.getElementById('card');
+  function later(id){setTimeout(function(){var el=document.getElementById(id);if(el)el.focus()},0)}
+  function show(focus){
+    if(i>=C.length){card.innerHTML='<div class="count">Result</div><p class="case" id="cs" tabindex="-1">'+score+' of '+C.length+' situations judged correctly.</p><p>In a real session, the group would then write down their own rules for using AI and compare them with the company policy. Cases most people miss go to the champions as discussion topics.</p><button class="btn" id="re">Try again</button>';document.getElementById('re').onclick=function(){i=0;score=0;show(true)};later('cs');post();return}
+    var c=C[i];
+    card.innerHTML='<div class="count">Situation '+(i+1)+' of '+C.length+'</div><p class="case" id="cs" tabindex="-1">'+c[0]+'</p><div class="opts">'+['ja','teil','nein'].map(function(k){return '<button class="opt" data-k="'+k+'">'+L[k][0]+'<small>'+L[k][1]+'</small></button>'}).join('')+'</div><div class="fb" id="fb"></div>';
+    [].forEach.call(card.querySelectorAll('.opt'),function(b){b.onclick=function(){
+      var ok=b.dataset.k===c[1];if(ok)score++;
+      [].forEach.call(card.querySelectorAll('.opt'),function(x){x.disabled=true;if(x.dataset.k===c[1])x.classList.add('ok')});
+      if(!ok)b.classList.add('bad');
+      document.getElementById('fb').innerHTML='<b>'+(ok?'Well judged.':'The better answer: '+L[c[1]][0]+'.')+'</b>'+c[2]+'<br><button class="btn" id="nx">Next</button>';
+      var t0=Date.now();document.getElementById('nx').onclick=function(){if(Date.now()-t0<450)return;i++;show(true)};later('nx');post();
+    }});
+    if(focus)later('cs');post();
+  }
+  function post(){try{parent.postMessage({protoH:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)},'*')}catch(e){}}
+  if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+  show(false);
+})();
+</script>
+</body>
+</html>
