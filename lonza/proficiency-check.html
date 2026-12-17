@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Proficiency check – Prototype</title>
+<meta name="claude:search" content="Small learning prototype: three practical tasks on using AI at work, answered in your own words. Each answer is checked against a short rubric, missed points are shown and the task returns later in a different wording.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15283A;--ink-2:#2E4A62;--muted:#566778;--paper:#F3F5F7;--white:#fff;--line:#D6DDE4;--tint:#E8EDF2;--signal:#F4C542;--ok:#1D6234;--ok-bg:#DDEFE2;--bad:#9B2C2C;--bad-bg:#F8E1E1}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:18px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 32px}
+h1{font-family:"Bricolage Grotesque",sans-serif;font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 18px;font-size:16px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+.count{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.steps{display:flex;gap:6px}
+.steps i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--ok)}
+.steps i.now{background:var(--ink)}
+.card{background:var(--white);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(21,40,58,.06),0 8px 24px rgba(21,40,58,.08)}
+.task{font-size:20px;font-weight:600;margin:0 0 6px;outline:none}
+.again{display:inline-block;font-size:13px;font-weight:700;background:var(--signal);color:var(--ink);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.hint{font-size:15px;color:var(--muted);margin:0 0 14px}
+textarea{width:100%;min-height:120px;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink);background:#fff}
+textarea:focus{border-color:var(--ink);outline:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit}
+.btn{padding:11px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:700;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.res{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--paper)}
+.res:empty{display:none}
+.res b{display:block;margin-bottom:6px}
+.res ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:16px}
+.res li{padding-left:28px;position:relative}
+.res li::before{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}
+.res li.y::before{content:"\2713";background:var(--ok-bg);color:var(--ok)}
+.res li.n::before{content:"\2013";background:var(--bad-bg);color:var(--bad)}
+.res .model{margin-top:10px;font-size:15px;color:var(--ink-2)}
+.note{margin-top:16px;font-size:14px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.embed h1,.embed .sub,.embed .note{display:none}
+.embed .wrap{padding-top:16px;padding-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Proficiency check</h1>
+  <p class="sub">Prototype: three practical tasks on using AI at work, answered in your own words.</p>
+  <div class="card" id="card" aria-live="polite"></div>
+  <p class="note">Independent prototype with sample content, not from Lonza. In this prototype, a simple keyword rubric rates the answers. In a real rollout an approved language model would rate the answer against the same rubric, spoken answers would be possible, and experts would review samples.</p>
+</div>
+<script>
+{
+  if(location.search.indexOf('embed')>-1)document.documentElement.classList.add('embed');
+  const T=[
+    {q:["A colleague wants to paste a customer's batch data into a free online chatbot to draft a report. What do you tell them?","Your team lead asks you to quickly run confidential customer figures through a public AI website. How do you respond?"],
+     hint:"Two or three sentences are enough.",
+     r:[["Identifies the data as confidential or customer data","confidential|customer|sensitive|personal|privacy|secret|proprietary"],
+        ["Points to an approved internal tool or policy","approved|internal|company|official|policy|policies|allowed tool|sanctioned|governance"],
+        ["Offers a safe next step","anonym|remove|without the data|placeholder|\\bask|\\bcheck|it department|it team|ask it\\b|quality|data protection|instead"]],
+     model:"Customer data is confidential and must not go into a public tool. Use the company-approved assistant if the data may be processed there, or remove the details first. When in doubt, ask Governance or IT."},
+    {q:["The AI gives you a one-page summary of a 40-page guideline. How do you make sure you can rely on it?","You only have time to read the AI summary of a long SOP before a meeting. What do you do before you quote from it?"],
+     hint:"Think about verification and responsibility.",
+     r:[["Checks key points against the original","original|source|\\bcheck|verify|compare|\\bread\\b|cross"],
+        ["Asks the AI for references or sections","section|page|chapter|reference|quote|cite|where"],
+        ["Takes responsibility for the result","responsib|accountab|my name|i decide|\\bown\\b|\\bsign|review"]],
+     model:"I check the key points against the original document and ask the AI to name the section for each point. If something matters, I read that section myself. I stay responsible for what I pass on."},
+    {q:["Write a prompt that gets a useful first draft of a welcome e-mail for new shift leads.","Write a prompt for a first draft of a short checklist for colleagues who are starting to use the AI marketplace."],
+     hint:"Write the prompt itself, as you would type it.",
+     r:[["Sets a role or context","you are|as a|context|new|shift|team|site|colleague|for our"],
+        ["States what to produce and how long","e-mail|email|checklist|draft|bullet|words|short|length|points|list"],
+        ["Sets audience, tone or limits","tone|friendly|clear|simple|audience|avoid|include|language|english|german|formal|informal"]],
+     model:"You are an HR partner at a manufacturing site. Write a friendly welcome e-mail for new shift leads, no more than 150 words, in plain English. Include who to contact in week one and one practical tip. Avoid jargon."}
+  ];
+  const card=document.getElementById('card');
+  let queue=T.map((t,i)=>({i,v:0})),done=[],passedFirst=0,failed=0;
+  const later=id=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.focus()},0);
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function bar(){return '<div class="steps" aria-hidden="true">'+T.map((t,i)=>'<i class="'+(done.indexOf(i)>-1?'done':(queue[0]&&queue[0].i===i?'now':''))+'"></i>').join('')+'</div>'}
+  function show(focus){
+    if(!queue.length){
+      card.innerHTML='<div class="top"><span class="count">Result</span>'+bar()+'</div><p class="task" id="ts" tabindex="-1">'+(failed?(T.length-failed)+' of '+T.length+' tasks passed.':'All three tasks passed'+(passedFirst===T.length?' at the first attempt.':', '+passedFirst+' of '+T.length+' at the first attempt.'))+'</p><p>In a real learning path, this would unlock the next level. The tasks people miss most often show the team where the training needs to improve.</p><div class="row"><button class="btn" id="re">Try again</button></div>';
+      document.getElementById('re').onclick=()=>{queue=T.map((t,i)=>({i,v:0}));done=[];passedFirst=0;failed=0;show(true)};later('ts');post();return}
+    const cur=queue[0],t=T[cur.i];
+    card.innerHTML='<div class="top"><span class="count">Task '+(done.length+1)+' of '+T.length+'</span>'+bar()+'</div>'+(cur.v?'<span class="again">Asked differently</span>':'')+'<p class="task" id="ts" tabindex="-1">'+t.q[cur.v]+'</p><p class="hint">'+t.hint+'</p><label for="ans" class="count" style="display:block;margin-bottom:6px">Your answer</label><textarea id="ans"></textarea><div class="row"><button class="btn" id="go" disabled>Check answer</button></div><div class="res" id="res"></div>';
+    const ans=document.getElementById('ans'),go=document.getElementById('go');
+    ans.oninput=()=>{go.disabled=ans.value.trim().length<15};
+    go.onclick=()=>{
+      const a=ans.value.toLowerCase(),hits=t.r.map(r=>new RegExp(r[1]).test(a)),n=hits.filter(Boolean).length,ok=n>=2;
+      ans.readOnly=true;go.remove();
+      const list='<ul>'+t.r.map((r,k)=>'<li class="'+(hits[k]?'y':'n')+'">'+r[0]+'</li>').join('')+'</ul>';
+      let next;
+      let msg;
+      if(ok){done.push(cur.i);if(!cur.v)passedFirst++;queue.shift();next='Next task';msg='Passed: '+n+' of 3 points covered.'}
+      else if(!cur.v){queue.shift();queue.push({i:cur.i,v:1});next='Continue';msg='Not yet: '+n+' of 3 points covered. This task comes back later, asked differently.'}
+      else{done.push(cur.i);failed++;queue.shift();next='Next task';msg='Not yet: '+n+' of 3 points covered. In a real learning path, this topic would be followed up briefly with a champion.'}
+      document.getElementById('res').innerHTML='<b>'+msg+'</b>'+list+'<p class="model"><b style="display:inline">Sample answer:</b> '+esc(t.model)+'</p><div class="row"><button class="btn" id="nx">'+next+'</button></div>';
+      const t0=Date.now();document.getElementById('nx').onclick=()=>{if(Date.now()-t0<450)return;show(true)};later('nx');post();
+    };
+    if(focus)later('ts');post();
+  }
+  function post(){try{parent.postMessage({protoH:Math.ceil(document.querySelector('.wrap').getBoundingClientRect().height)},'*')}catch(e){}}
+  if(window.ResizeObserver){const ro=new ResizeObserver(post);ro.observe(document.body)}
+  show(false);
+}
+</script>
+</body>
+</html>
